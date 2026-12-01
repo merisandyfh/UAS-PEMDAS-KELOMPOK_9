@@ -251,13 +251,91 @@ function platSudahAda(plat: string, kecualiId: number = -1): boolean {
     return motor.some((unit) => unit.id !== kecualiId && unit.plat.toLowerCase() === plat.toLowerCase());
 }
 
-async function menuArmada(): Promise<void> {
-    console.log("\n[Menu Armada] Fitur dalam pengerjaan.");
+// menanyakan data pelanggan baru, memvalidasi, lalu menyimpannya ke array pelanggan dengan push
+async function tambahPelanggan(): Promise<number> {
+    console.log("\n=== TAMBAH PELANGGAN BARU ===");
+
+    const nama: string = (await input("Nama: ")).trim();
+    // seleksi if: validasi nama tidak boleh kosong
+    if (nama === "") {
+        console.log("  [!] Nama tidak boleh kosong.\n");
+        return -1;
+    }
+
+    const ktp: string = (await input("Nomor KTP: ")).trim();
+    // seleksi if: validasi KTP tidak boleh kosong
+    if (ktp === "") {
+        console.log("  [!] Nomor KTP tidak boleh kosong.\n");
+        return -1;
+    }
+
+    // seleksi if: validasi KTP harus 16 digit angka
+    if (!/^\d{16}$/.test(ktp)) {
+        console.log("  [!] Nomor KTP harus 16 digit angka.\n");
+        return -1;
+    }
+
+    // seleksi if: validasi KTP tidak boleh duplikat
+    if (pelanggan.some((p) => p.ktp === ktp)) {
+        console.log("  [!] Nomor KTP sudah terdaftar.\n");
+        return -1;
+    }
+
+    const telepon: string = (await input("Nomor telepon: ")).trim();
+    // seleksi if: validasi telepon hanya angka, 9-15 digit (operator logika ||)
+    if (!/^\d+$/.test(telepon) || telepon.length < 9 || telepon.length > 15) {
+        console.log("  [!] Nomor telepon harus berupa angka 9-15 digit.\n");
+        return -1;
+    }
+
+    const alamat: string = (await input("Alamat: ")).trim();
+    // seleksi if: validasi alamat tidak boleh kosong
+    if (alamat === "") {
+        console.log("  [!] Alamat tidak boleh kosong.\n");
+        return -1;
+    }
+
+    // susun objek pelanggan baru dengan id unik dari penghitung idPelanggan
+    const pelangganBaru: Pelanggan = { id: idPelanggan, nama, ktp, telepon, alamat };
+
+    // simpan ke array dan naikkan penghitung id (operator compound +=)
+    pelanggan.push(pelangganBaru);
+    idPelanggan += 1;
+
+    console.log("\n[+] Pelanggan berhasil didaftarkan.");
+    console.log(`    ID: ${pelangganBaru.id} | ${nama} | KTP: ${ktp} | Telp: ${telepon}`);
+
+    return pelangganBaru.id;
 }
 
 async function menuPelanggan(): Promise<void> {
-    console.log("\n[Menu Pelanggan] Fitur dalam pengerjaan.");
+    let pilih: number;
+
+    do {
+        console.log("\n===== MENU PELANGGAN =====");
+        console.log("1. Tambah pelanggan");
+        console.log("0. Kembali");
+
+        pilih = await inputAngka("Pilih: ");
+
+        // seleksi switch: pilihan menu pelanggan (1 case + default)
+        switch (pilih) {
+            case 1:
+                await tambahPelanggan();
+                break;
+            case 0:
+                break;
+            default:
+                console.log("Pilihan tidak valid.");
+        }
+
+        if (pilih !== 0) await pause();
+
+    } while (pilih !== 0);
 }
+
+
+
 
 async function sewaMotor(): Promise<void> {
     console.log("\n[Sewa Motor] Fitur dalam pengerjaan.");
