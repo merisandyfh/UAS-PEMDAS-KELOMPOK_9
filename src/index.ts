@@ -150,6 +150,95 @@ function parseAngkaValid(teks: string, namaField: string, boleh0: boolean): numb
 
     return nilai;
 }
+// menanyakan data motor baru, memvalidasi, lalu menyimpannya ke array motor dengan push
+async function tambahMotor(): Promise<void> {
+    console.log("\n=== TAMBAH MOTOR BARU ===");
+
+    const nama: string = (await input("Nama/tipe motor: ")).trim();
+    // seleksi if: validasi nama tidak boleh kosong
+    if (nama === "") {
+        console.log("  [!] Nama motor tidak boleh kosong.\n");
+        return;
+    }
+
+    const merek: string = (await input("Merek: ")).trim();
+    // seleksi if: validasi merek tidak boleh kosong
+    if (merek === "") {
+        console.log("  [!] Merek tidak boleh kosong.\n");
+        return;
+    }
+
+    const plat: string = (await input("Nomor plat: ")).trim();
+    // seleksi if: validasi plat tidak boleh kosong
+    if (plat === "") {
+        console.log("  [!] Nomor plat tidak boleh kosong.\n");
+        return;
+    }
+
+    // seleksi if: validasi plat tidak boleh duplikat
+    if (platSudahAda(plat)) {
+        console.log(`  [!] Nomor plat ${plat} sudah terdaftar.\n`);
+        return;
+    }
+
+    // baca dan validasi angka; null berarti input tidak valid sehingga proses dihentikan
+    const harga: number | null = await bacaAngkaValid("Harga sewa per hari: ", "Harga sewa", false);
+    if (harga === null) return;
+
+    const deposit: number | null = await bacaAngkaValid("Deposit: ", "Deposit", true);
+    if (deposit === null) return;
+
+    const kilometer: number | null = await bacaAngkaValid("Kilometer: ", "Kilometer", true);
+    if (kilometer === null) return;
+
+    // susun objek motor baru dengan id unik dari penghitung idMotor
+    const motorBaru: Motor = {
+        id: idMotor,
+        nama,
+        merek,
+        plat,
+        harga,
+        deposit,
+        kilometer,
+        kondisi: "Baik",
+        tersedia: true
+    };
+
+    // simpan ke array dan naikkan penghitung id (operator compound +=)
+    motor.push(motorBaru);
+    idMotor += 1;
+
+    console.log("\n[+] Motor berhasil ditambahkan.");
+    console.log(`    ID: ${motorBaru.id} | ${merek} ${nama} | ${plat} | ${rupiah(harga)}/hari`);
+}
+
+// sub-blok 5c: menu armada (branch: feature/create-motor)
+
+async function menuArmada(): Promise<void> {
+    let pilih: number;
+
+    do {
+        console.log("\n===== MENU ARMADA =====");
+        console.log("1. Tambah motor");
+        console.log("0. Kembali");
+
+        pilih = await inputAngka("Pilih: ");
+
+        // seleksi switch: pilihan menu armada (1 case + default)
+        switch (pilih) {
+            case 1:
+                await tambahMotor();
+                break;
+            case 0:
+                break;
+            default:
+                console.log("Pilihan tidak valid.");
+        }
+
+        if (pilih !== 0) await pause();
+
+    } while (pilih !== 0);
+}
 
 // membaca satu angka dari pengguna lalu memvalidasinya dengan parseAngkaValid
 async function bacaAngkaValid(pesan: string, namaField: string, boleh0: boolean): Promise<number | null> {
