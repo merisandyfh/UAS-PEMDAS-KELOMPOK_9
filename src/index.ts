@@ -112,6 +112,56 @@ function dashboard(): void {
     console.log("==================================");
 }
 
+// memeriksa teks input angka dan mengembalikan angkanya, atau null jika tidak valid
+// boleh0 = true berarti nilai 0 diperbolehkan (misal deposit atau kilometer)
+function parseAngkaValid(teks: string, namaField: string, boleh0: boolean): number | null {
+    // seleksi if: validasi input tidak boleh kosong
+    if (teks === "") {
+        console.log(`  [!] ${namaField} tidak boleh kosong.\n`);
+        return null;
+    }
+
+    // konversi input menjadi angka
+    const nilai: number = Number(teks);
+
+    // seleksi if: validasi harus berupa angka (bukan NaN)
+    if (Number.isNaN(nilai)) {
+        console.log(`  [!] ${namaField} harus berupa angka.\n`);
+        return null;
+    }
+
+    // seleksi if: validasi tidak boleh bernilai negatif
+    if (nilai < 0) {
+        console.log(`  [!] ${namaField} tidak boleh bernilai negatif.\n`);
+        return null;
+    }
+
+    // seleksi if: validasi harus berupa bilangan bulat
+    if (!Number.isInteger(nilai)) {
+        console.log(`  [!] ${namaField} harus berupa bilangan bulat.\n`);
+        return null;
+    }
+
+    // seleksi if: nilai 0 hanya boleh jika diizinkan (operator logika && dan ===)
+    if (!boleh0 && nilai === 0) {
+        console.log(`  [!] ${namaField} harus lebih dari 0.\n`);
+        return null;
+    }
+
+    return nilai;
+}
+
+// membaca satu angka dari pengguna lalu memvalidasinya dengan parseAngkaValid
+async function bacaAngkaValid(pesan: string, namaField: string, boleh0: boolean): Promise<number | null> {
+    const teks: string = (await input(pesan)).trim();
+    return parseAngkaValid(teks, namaField, boleh0);
+}
+
+// memeriksa apakah nomor plat sudah dipakai motor lain (tanpa membedakan huruf besar/kecil)
+function platSudahAda(plat: string, kecualiId: number = -1): boolean {
+    return motor.some((unit) => unit.id !== kecualiId && unit.plat.toLowerCase() === plat.toLowerCase());
+}
+
 async function menuArmada(): Promise<void> {
     console.log("\n[Menu Armada] Fitur dalam pengerjaan.");
 }
