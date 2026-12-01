@@ -1,13 +1,3 @@
-// =====================================================================
-// BAGIAN ANGGOTA 1 : Salman
-// Tugas   : Setup repo, struktur data, menu utama (loop do...while + switch)
-// Branch  : feature/menu-utama
-// Isi     : helper input, interface & array data, menuUtama(), serta fungsi STUB
-//           untuk setiap case menu agar file ini bisa dijalankan sendiri.
-// Catatan : fungsi STUB hanya mencetak "Fitur dalam pengerjaan" dan akan
-//           diganti isi aslinya oleh anggota lain pada progress berikutnya.
-// =====================================================================
-
 import * as readline from "readline";
 
 const rl = readline.createInterface({
@@ -105,10 +95,20 @@ const DENDA_PER_HARI = 500000;
 // ================= STUB FUNGSI (diganti pada progress berikutnya) =================
 
 function dashboard(): void {
-    // STUB: tampilan dashboard lengkap dikerjakan Anggota 2 (Firas)
+    const tersedia = motor.filter(m => m.tersedia).length;
+    const disewa = motor.filter(m => !m.tersedia).length;
+    const aktif = transaksi.filter(t => t.status === "Disewa").length;
+
     console.log("\n==================================");
     console.log("       SANDY MOTO RENT");
     console.log("       SEWA MOTOR GEDE");
+    console.log("==================================");
+    console.log("Total Armada       :", motor.length);
+    console.log("Motor Tersedia    :", tersedia);
+    console.log("Motor Disewa      :", disewa);
+    console.log("Pelanggan         :", pelanggan.length);
+    console.log("Transaksi Aktif   :", aktif);
+    console.log("Total Transaksi   :", transaksi.length);
     console.log("==================================");
 }
 
