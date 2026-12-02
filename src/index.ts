@@ -214,31 +214,6 @@ async function tambahMotor(): Promise<void> {
 
 // sub-blok 5c: menu armada (branch: feature/create-motor)
 
-async function menuArmada(): Promise<void> {
-    let pilih: number;
-
-    do {
-        console.log("\n===== MENU ARMADA =====");
-        console.log("1. Tambah motor");
-        console.log("0. Kembali");
-
-        pilih = await inputAngka("Pilih: ");
-
-        // seleksi switch: pilihan menu armada (1 case + default)
-        switch (pilih) {
-            case 1:
-                await tambahMotor();
-                break;
-            case 0:
-                break;
-            default:
-                console.log("Pilihan tidak valid.");
-        }
-
-        if (pilih !== 0) await pause();
-
-    } while (pilih !== 0);
-}
 
 // membaca satu angka dari pengguna lalu memvalidasinya dengan parseAngkaValid
 async function bacaAngkaValid(pesan: string, namaField: string, boleh0: boolean): Promise<number | null> {
@@ -458,6 +433,84 @@ async function tampilDetailMotor(): Promise<void> {
     // panggil fungsi tampilan detail lengkap
     tampilkanDetailMotor(unit);
 }
+
+// menampilkan seluruh daftar motor moge dalam format tabel rapi di terminal
+// parameter opsional daftar dan judul memungkinkan fungsi ini dipakai ulang untuk hasil pencarian
+function tampilSemuaMotor(daftar: Motor[] = motor, judul: string = "DAFTAR SELURUH DATA MOTOR MOGE"): void {
+    // seleksi if: cek apakah data motor masih kosong
+    if (daftar.length === 0) {
+        console.log("\n[!] Belum ada data motor yang tersimpan.");
+        console.log("    Silakan tambahkan data baru melalui Menu Armada > Tambah motor.\n");
+        return;
+    }
+
+    // cetak header tabel
+    console.log("\n=====================================================================================================");
+    console.log(`                                     ${judul}`);
+    console.log("=====================================================================================================");
+    console.log(
+        "ID".padEnd(5) +
+        "Merek".padEnd(12) +
+        "Tipe".padEnd(16) +
+        "Plat".padEnd(14) +
+        "Harga/Hari".padEnd(17) +
+        "Deposit".padEnd(17) +
+        "KM".padEnd(9) +
+        "Status"
+    );
+    console.log("-----------------------------------------------------------------------------------------------------");
+
+    // perulangan for...of: telusuri setiap motor untuk ditampilkan per baris
+    for (const unit of daftar) {
+        console.log(
+            String(unit.id).padEnd(5) +
+            unit.merek.padEnd(12) +
+            unit.nama.padEnd(16) +
+            unit.plat.padEnd(14) +
+            rupiah(unit.harga).padEnd(17) +
+            rupiah(unit.deposit).padEnd(17) +
+            String(unit.kilometer).padEnd(9) +
+            (unit.tersedia ? "Tersedia" : "Disewa")
+        );
+    }
+
+    console.log("-----------------------------------------------------------------------------------------------------");
+    console.log(`Total: ${daftar.length} motor tersimpan.\n`);
+}
+
+// sub-blok 6d: menu armada untuk fitur read (branch: feature/read-menu)
+
+// menu armada: tampilkan seluruh data dan lihat detail berdasarkan id
+async function menuArmada(): Promise<void> {
+    let pilih: number;
+
+    do {
+        console.log("\n===== MENU ARMADA =====");
+        console.log("1. Tampilkan seluruh motor");
+        console.log("2. Detail motor (by ID)");
+        console.log("0. Kembali");
+
+        pilih = await inputAngka("Pilih: ");
+
+        // seleksi switch: pilihan menu armada (2 case + default)
+        switch (pilih) {
+            case 1:
+                tampilSemuaMotor();
+                break;
+            case 2:
+                await tampilDetailMotor();
+                break;
+            case 0:
+                break;
+            default:
+                console.log("Pilihan tidak valid.");
+        }
+
+        if (pilih !== 0) await pause();
+
+    } while (pilih !== 0);
+}
+
 
 // ================= MENU UTAMA =================
 
