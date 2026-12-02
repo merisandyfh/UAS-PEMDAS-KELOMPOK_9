@@ -356,6 +356,51 @@ async function cariTransaksi(): Promise<void> {
 async function hapusTransaksi(): Promise<void> {
     console.log("\n[Hapus Transaksi] Fitur dalam pengerjaan.");
 }
+// =====================================================================
+// FITUR READ - BAGIAN ANGGOTA 3 : Sandy (M. Eri Sandy F.H)
+// Tugas   : 6c format tampilan detail satu motor
+// Branch  : feature/read-tampilan
+// Isi     : tampilkanDetailMotor()
+// Cara pakai: tempel blok di bawah ini ke src/index.ts, di atas bagian MENU UTAMA.
+// Syarat  : merge PERTAMA (tidak bergantung pada bagian lain).
+// =====================================================================
+
+// sub-blok 6c: format tampilan detail motor (branch: feature/read-tampilan)
+
+// menampilkan seluruh properti detail satu data motor secara rapi dan terstruktur
+function tampilkanDetailMotor(unit: Motor): void {
+    console.log("\n==================================================");
+    console.log("                DETAIL MOTOR MOGE                 ");
+    console.log("==================================================");
+    console.log(`ID Motor         : #${unit.id}`);
+    console.log(`Merek            : ${unit.merek}`);
+    console.log(`Tipe             : ${unit.nama}`);
+    console.log(`Nomor Plat       : ${unit.plat}`);
+    console.log(`Harga per Hari   : ${rupiah(unit.harga)}`);
+    console.log(`Deposit          : ${rupiah(unit.deposit)}`);
+    console.log(`Kilometer        : ${unit.kilometer} km`);
+    console.log(`Kondisi          : ${unit.kondisi}`);
+    console.log(`Status           : ${unit.tersedia ? "Tersedia" : "Sedang Disewa"}`);
+
+    // ambil seluruh riwayat sewa milik motor ini menggunakan filter
+    const riwayatMotor: Transaksi[] = transaksi.filter((t) => t.motorId === unit.id);
+
+    console.log("--------------------------------------------------");
+    console.log(`Riwayat Sewa     : ${riwayatMotor.length} transaksi`);
+
+    // seleksi if: tampilkan rincian hanya jika motor pernah disewa
+    if (riwayatMotor.length > 0) {
+        // perulangan forEach: tampilkan setiap transaksi sewa motor ini
+        riwayatMotor.forEach((t) => {
+            const penyewa = pelanggan.find((p) => p.id === t.pelangganId);
+            console.log(
+                `  - Transaksi #${t.id} | ${penyewa?.nama ?? "-"} | ${t.tanggalSewa} s/d ${t.tanggalKembali ?? t.tanggalRencana} | ${t.status}`
+            );
+        });
+    }
+
+    console.log("==================================================\n");
+}
 
 // ================= MENU UTAMA =================
 
