@@ -402,6 +402,63 @@ function tampilkanDetailMotor(unit: Motor): void {
     console.log("==================================================\n");
 }
 
+// mencari satu data motor berdasarkan id menggunakan operasi array find
+function cariMotorById(id: number): Motor | undefined {
+    return motor.find((unit) => unit.id === id);
+}
+
+// menanyakan id motor dan menampilkan detail lengkap jika ditemukan
+async function tampilDetailMotor(): Promise<void> {
+    // seleksi if: cek apakah data motor masih kosong
+    if (motor.length === 0) {
+        console.log("\n[!] Belum ada data motor yang tersimpan.");
+        console.log("    Tidak dapat mencari detail motor saat data masih kosong.\n");
+        return;
+    }
+
+    console.log("\n=== LIHAT DETAIL MOTOR BERDASARKAN ID ===");
+    const inputId: string = (await input("Masukkan ID motor: ")).trim();
+
+    // seleksi if: validasi input tidak boleh kosong
+    if (inputId === "") {
+        console.log("  [!] ID tidak boleh kosong.\n");
+        return;
+    }
+
+    // konversi input menjadi angka
+    const id: number = Number(inputId);
+
+    // seleksi if: validasi harus berupa angka (bukan NaN)
+    if (Number.isNaN(id)) {
+        console.log("  [!] ID harus berupa angka.\n");
+        return;
+    }
+
+    // seleksi if: validasi tidak boleh bernilai negatif
+    if (id < 0) {
+        console.log("  [!] ID tidak boleh bernilai negatif.\n");
+        return;
+    }
+
+    // seleksi if: validasi harus berupa bilangan bulat
+    if (!Number.isInteger(id)) {
+        console.log("  [!] ID harus berupa bilangan bulat.\n");
+        return;
+    }
+
+    // cari motor berdasarkan id menggunakan fungsi pembantu cariMotorById
+    const unit: Motor | undefined = cariMotorById(id);
+
+    // seleksi if: jika data tidak ditemukan pada array
+    if (unit === undefined) {
+        console.log(`  [!] Motor dengan ID ${id} tidak ditemukan.\n`);
+        return;
+    }
+
+    // panggil fungsi tampilan detail lengkap
+    tampilkanDetailMotor(unit);
+}
+
 // ================= MENU UTAMA =================
 
 async function menuUtama(): Promise<void> {
