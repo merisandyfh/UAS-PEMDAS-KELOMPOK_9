@@ -399,6 +399,39 @@ async function tampilDetailMotor(): Promise<void> {
         console.log("  [!] ID tidak boleh kosong.\n");
         return;
     }
+// menampilkan daftar motor, membaca id, lalu memastikan motor ada dan boleh diubah
+// mengembalikan objek motor yang dipilih, atau null jika proses harus dihentikan
+async function pilihMotorUntukDiubah(): Promise<Motor | null> {
+    // seleksi if: cek apakah data motor masih kosong
+    if (motor.length === 0) {
+        console.log("\n[!] Belum ada data motor yang dapat diubah.\n");
+        return null;
+    }
+
+    tampilSemuaMotor();
+
+    const id: number | null = await bacaAngkaValid("ID motor yang akan diubah: ", "ID", true);
+    if (id === null) return null;
+
+    // cari motor berdasarkan id menggunakan fungsi pembantu cariMotorById
+    const unit: Motor | undefined = cariMotorById(id);
+
+    // seleksi if: jika data tidak ditemukan pada array
+    if (unit === undefined) {
+        console.log(`  [!] Motor dengan ID ${id} tidak ditemukan.\n`);
+        return null;
+    }
+
+    // seleksi if: motor yang sedang disewa tidak boleh diubah
+    if (!unit.tersedia) {
+        console.log("  [!] Motor sedang disewa, tidak dapat diubah.\n");
+        return null;
+    }
+
+    // tampilkan data saat ini sebagai acuan sebelum diubah
+    tampilkanDetailMotor(unit);
+    return unit;
+}
 
     // konversi input menjadi angka
     const id: number = Number(inputId);
