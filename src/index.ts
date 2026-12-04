@@ -48,6 +48,16 @@ interface Motor {
     tersedia: boolean;
 }
 
+interface DataMotorBaru {
+    nama: string;
+    merek: string;
+    plat: string;
+    harga: number;
+    deposit: number;
+    kilometer: number;
+    kondisi: string;
+}
+
 interface Pelanggan {
     id: number;
     nama: string;
@@ -399,39 +409,6 @@ async function tampilDetailMotor(): Promise<void> {
         console.log("  [!] ID tidak boleh kosong.\n");
         return;
     }
-// menampilkan daftar motor, membaca id, lalu memastikan motor ada dan boleh diubah
-// mengembalikan objek motor yang dipilih, atau null jika proses harus dihentikan
-async function pilihMotorUntukDiubah(): Promise<Motor | null> {
-    // seleksi if: cek apakah data motor masih kosong
-    if (motor.length === 0) {
-        console.log("\n[!] Belum ada data motor yang dapat diubah.\n");
-        return null;
-    }
-
-    tampilSemuaMotor();
-
-    const id: number | null = await bacaAngkaValid("ID motor yang akan diubah: ", "ID", true);
-    if (id === null) return null;
-
-    // cari motor berdasarkan id menggunakan fungsi pembantu cariMotorById
-    const unit: Motor | undefined = cariMotorById(id);
-
-    // seleksi if: jika data tidak ditemukan pada array
-    if (unit === undefined) {
-        console.log(`  [!] Motor dengan ID ${id} tidak ditemukan.\n`);
-        return null;
-    }
-
-    // seleksi if: motor yang sedang disewa tidak boleh diubah
-    if (!unit.tersedia) {
-        console.log("  [!] Motor sedang disewa, tidak dapat diubah.\n");
-        return null;
-    }
-
-    // tampilkan data saat ini sebagai acuan sebelum diubah
-    tampilkanDetailMotor(unit);
-    return unit;
-}
 
     // konversi input menjadi angka
     const id: number = Number(inputId);
@@ -511,9 +488,69 @@ function tampilSemuaMotor(daftar: Motor[] = motor, judul: string = "DAFTAR SELUR
     console.log(`Total: ${daftar.length} motor tersimpan.\n`);
 }
 
-// sub-blok 6d: menu armada untuk fitur read (branch: feature/read-menu)
+// menampilkan daftar motor, membaca id, lalu memastikan motor ada dan boleh diubah
+// mengembalikan objek motor yang dipilih, atau null jika proses harus dihentikan
+async function pilihMotorUntukDiubah(): Promise<Motor | null> {
+    // seleksi if: cek apakah data motor masih kosong
+    if (motor.length === 0) {
+        console.log("\n[!] Belum ada data motor yang dapat diubah.\n");
+        return null;
+    }
 
-// menu armada: tampilkan seluruh data dan lihat detail berdasarkan id
+    tampilSemuaMotor();
+
+    const id: number | null = await bacaAngkaValid("ID motor yang akan diubah: ", "ID", true);
+    if (id === null) return null;
+
+    // cari motor berdasarkan id menggunakan fungsi pembantu cariMotorById
+    const unit: Motor | undefined = cariMotorById(id);
+
+    // seleksi if: jika data tidak ditemukan pada array
+    if (unit === undefined) {
+        console.log(`  [!] Motor dengan ID ${id} tidak ditemukan.\n`);
+        return null;
+    }
+
+    // seleksi if: motor yang sedang disewa tidak boleh diubah
+    if (!unit.tersedia) {
+        console.log("  [!] Motor sedang disewa, tidak dapat diubah.\n");
+        return null;
+    }
+
+    // tampilkan data saat ini sebagai acuan sebelum diubah
+    tampilkanDetailMotor(unit);
+    return unit;
+}
+
+
+// menimpa properti motor dengan data baru yang sudah tervalidasi
+function terapkanPerubahanMotor(unit: Motor, dataBaru: DataMotorBaru): void {
+    unit.nama = dataBaru.nama;
+    unit.merek = dataBaru.merek;
+    unit.plat = dataBaru.plat;
+    unit.harga = dataBaru.harga;
+    unit.deposit = dataBaru.deposit;
+    unit.kilometer = dataBaru.kilometer;
+    unit.kondisi = dataBaru.kondisi;
+}
+
+// alur lengkap update: pilih motor, baca data baru, lalu simpan perubahan
+async function ubahMotor(): Promise<void> {
+    const unit: Motor | null = await pilihMotorUntukDiubah();
+    // seleksi if: hentikan jika motor tidak dipilih atau tidak boleh diubah
+    if (unit === null) return;
+
+    const dataBaru: DataMotorBaru | null = await bacaDataBaruMotor(unit);
+    // seleksi if: hentikan jika ada input yang tidak valid (data lama tetap utuh)
+    if (dataBaru === null) return;
+
+    terapkanPerubahanMotor(unit, dataBaru);
+
+    console.log("\n[+] Data motor berhasil diperbarui.");
+    tampilkanDetailMotor(unit);
+}
+
+// menu armada: menambahkan pilihan ubah motor
 async function menuArmada(): Promise<void> {
     let pilih: number;
 
@@ -521,17 +558,25 @@ async function menuArmada(): Promise<void> {
         console.log("\n===== MENU ARMADA =====");
         console.log("1. Tampilkan seluruh motor");
         console.log("2. Detail motor (by ID)");
+        console.log("3. Tambah motor");
+        console.log("4. Ubah motor");
         console.log("0. Kembali");
 
         pilih = await inputAngka("Pilih: ");
 
-        // seleksi switch: pilihan menu armada (2 case + default)
+        // seleksi switch: pilihan menu armada (4 case + default)
         switch (pilih) {
             case 1:
                 tampilSemuaMotor();
                 break;
             case 2:
                 await tampilDetailMotor();
+                break;
+            case 3:
+                await tambahMotor();
+                break;
+            case 4:
+                await ubahMotor();
                 break;
             case 0:
                 break;
@@ -619,3 +664,8 @@ async function menuUtama(): Promise<void> {
 // ================= START PROGRAM =================
 
 menuUtama();
+
+function bacaDataBaruMotor(unit: Motor): DataMotorBaru | PromiseLike<DataMotorBaru | null> | null {
+    throw new Error("Function not implemented.");
+}
+
