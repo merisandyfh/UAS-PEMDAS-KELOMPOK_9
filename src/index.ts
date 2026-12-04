@@ -467,6 +467,86 @@ async function pilihMotorUntukDiubah(): Promise<Motor | null> {
     tampilkanDetailMotor(unit);
 }
 
+
+// bentuk data baru hasil input; belum diterapkan ke array sampai seluruh input valid
+interface DataMotorBaru {
+    nama: string;
+    merek: string;
+    plat: string;
+    harga: number;
+    deposit: number;
+    kilometer: number;
+    kondisi: string;
+}
+
+// membaca nilai baru untuk setiap properti; ENTER kosong berarti nilai lama dipertahankan
+// mengembalikan null jika ada input yang tidak valid
+async function bacaDataBaruMotor(unit: Motor): Promise<DataMotorBaru | null> {
+    console.log("Kosongkan (tekan ENTER) untuk mempertahankan nilai lama.\n");
+
+    const namaTeks: string = (await input(`Nama baru [${unit.nama}]: `)).trim();
+    const nama: string = namaTeks === "" ? unit.nama : namaTeks;
+
+    const merekTeks: string = (await input(`Merek baru [${unit.merek}]: `)).trim();
+    const merek: string = merekTeks === "" ? unit.merek : merekTeks;
+
+    const platTeks: string = (await input(`Plat baru [${unit.plat}]: `)).trim();
+    const plat: string = platTeks === "" ? unit.plat : platTeks;
+
+    // seleksi if: plat baru tidak boleh dipakai motor lain
+    if (platSudahAda(plat, unit.id)) {
+        console.log(`  [!] Nomor plat ${plat} sudah dipakai motor lain.\n`);
+        return null;
+    }
+
+    let harga: number = unit.harga;
+    const hargaTeks: string = (await input(`Harga sewa baru [${unit.harga}]: `)).trim();
+    // seleksi if: validasi hanya dijalankan jika pengguna mengisi nilai baru
+    if (hargaTeks !== "") {
+        const hasil: number | null = parseAngkaValid(hargaTeks, "Harga sewa", false);
+        if (hasil === null) return null;
+        harga = hasil;
+    }
+
+    let deposit: number = unit.deposit;
+    const depositTeks: string = (await input(`Deposit baru [${unit.deposit}]: `)).trim();
+    if (depositTeks !== "") {
+        const hasil: number | null = parseAngkaValid(depositTeks, "Deposit", true);
+        if (hasil === null) return null;
+        deposit = hasil;
+    }
+
+    let kilometer: number = unit.kilometer;
+    const kilometerTeks: string = (await input(`Kilometer baru [${unit.kilometer}]: `)).trim();
+    if (kilometerTeks !== "") {
+        const hasil: number | null = parseAngkaValid(kilometerTeks, "Kilometer", true);
+        if (hasil === null) return null;
+        kilometer = hasil;
+    }
+
+    // seleksi switch: pilihan kondisi motor (3 case + default)
+    let kondisi: string = unit.kondisi;
+    const kondisiTeks: string = (await input(`Kondisi [${unit.kondisi}] (1=Baik, 2=Perlu servis, 3=Rusak ringan): `)).trim();
+    switch (kondisiTeks) {
+        case "":
+            break;
+        case "1":
+            kondisi = "Baik";
+            break;
+        case "2":
+            kondisi = "Perlu servis";
+            break;
+        case "3":
+            kondisi = "Rusak ringan";
+            break;
+        default:
+            console.log("  [!] Pilihan kondisi tidak valid.\n");
+            return null;
+    }
+
+    return { nama, merek, plat, harga, deposit, kilometer, kondisi };
+}
+
 // menampilkan seluruh daftar motor moge dalam format tabel rapi di terminal
 // parameter opsional daftar dan judul memungkinkan fungsi ini dipakai ulang untuk hasil pencarian
 function tampilSemuaMotor(daftar: Motor[] = motor, judul: string = "DAFTAR SELURUH DATA MOTOR MOGE"): void {
