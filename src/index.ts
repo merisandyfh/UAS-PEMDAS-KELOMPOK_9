@@ -640,6 +640,7 @@ async function menuArmada(): Promise<void> {
         console.log("2. Detail motor (by ID)");
         console.log("3. Tambah motor");
         console.log("4. Ubah motor");
+        console.log("5. Hapus motor");
         console.log("0. Kembali");
 
         pilih = await inputAngka("Pilih: ");
@@ -658,6 +659,9 @@ async function menuArmada(): Promise<void> {
             case 4:
                 await ubahMotor();
                 break;
+            case 5:
+                await hapusMotor();
+                break;    
             case 0:
                 break;
             default:
@@ -735,6 +739,68 @@ async function hapusMotor(): Promise<void> {
     // hapus satu elemen dari array pada posisi indeks menggunakan splice
     motor.splice(indeks, 1);
     console.log("\n[+] Motor berhasil dihapus.\n");
+}
+async function cariMotor(): Promise<void> {
+    console.log("\n=== CARI MOTOR ===");
+
+    const keyword: string = (await input("Kata kunci (merek/tipe/plat): ")).trim().toLowerCase();
+
+    // seleksi if: validasi kata kunci tidak boleh kosong
+    if (keyword === "") {
+        console.log("  [!] Kata kunci tidak boleh kosong.\n");
+        return;
+    }
+
+    // seleksi switch: pilihan filter status (null = semua status)
+    console.log("Filter status: 1. Semua  2. Tersedia  3. Disewa");
+    const pilihFilter: string = (await input("Pilih filter (ENTER = semua): ")).trim();
+    let filterStatus: boolean | null = null;
+
+    switch (pilihFilter) {
+        case "":
+        case "1":
+            filterStatus = null;
+            break;
+        case "2":
+            filterStatus = true;
+            break;
+        case "3":
+            filterStatus = false;
+            break;
+        default:
+            console.log("  [!] Pilihan filter tidak valid.\n");
+            return;
+    }
+
+    const hasil: Motor[] = [];
+
+    // perulangan for: telusuri setiap motor berdasarkan indeks
+    for (let i = 0; i < motor.length; i++) {
+        const unit: Motor = motor[i];
+
+        // operator logika ||: cocok jika salah satu kolom memuat kata kunci
+        const cocokKeyword: boolean =
+            unit.nama.toLowerCase().includes(keyword) ||
+            unit.merek.toLowerCase().includes(keyword) ||
+            unit.plat.toLowerCase().includes(keyword);
+
+        // operator logika ||: lolos filter jika filter kosong atau status sama
+        const cocokStatus: boolean = filterStatus === null || unit.tersedia === filterStatus;
+
+        // seleksi if majemuk: simpan hanya jika keduanya cocok
+        if (cocokKeyword && cocokStatus) {
+            hasil.push(unit);
+        }
+    }
+
+    // seleksi if: jika tidak ada hasil
+    if (hasil.length === 0) {
+        console.log("\n[!] Hasil pencarian tidak ditemukan.\n");
+        return;
+    }
+
+    // tampilkan hasil memakai kembali fungsi tabel dari fitur Read
+    tampilSemuaMotor(hasil, `HASIL PENCARIAN "${keyword.toUpperCase()}"`);
 }
 
 // ================= MENU UTAMA =================
