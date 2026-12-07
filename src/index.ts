@@ -669,6 +669,46 @@ async function menuArmada(): Promise<void> {
     } while (pilih !== 0);
 }
 
+// meminta ID motor, memvalidasi, lalu mengembalikan posisi (indeks) motor di array
+// mengembalikan -1 jika motor tidak boleh / tidak bisa dihapus
+async function pilihMotorUntukDihapus(): Promise<number> {
+    // seleksi if: cek apakah data motor masih kosong
+    if (motor.length === 0) {
+        console.log("\n[!] Belum ada data motor yang dapat dihapus.\n");
+        return -1;
+    }
+
+    tampilSemuaMotor();
+
+    // baca dan validasi ID (kosong, NaN, negatif, desimal)
+    const id: number | null = await bacaAngkaValid("ID motor yang akan dihapus: ", "ID", true);
+    if (id === null) return -1;
+
+    // cari posisi motor pada array menggunakan findIndex
+    const indeks: number = motor.findIndex((unit) => unit.id === id);
+
+    // seleksi if: jika data tidak ditemukan pada array
+    if (indeks === -1) {
+        console.log(`  [!] Motor dengan ID ${id} tidak ditemukan.\n`);
+        return -1;
+    }
+
+    const unit: Motor = motor[indeks];
+
+    // seleksi if: motor yang sedang disewa tidak boleh dihapus
+    if (!unit.tersedia) {
+        console.log("  [!] Motor sedang disewa, tidak dapat dihapus.\n");
+        return -1;
+    }
+
+    // seleksi if: motor yang punya riwayat transaksi dipertahankan agar riwayat tidak rusak
+    if (transaksi.some((t) => t.motorId === id)) {
+        console.log("  [!] Motor tidak dapat dihapus karena masih memiliki riwayat transaksi.\n");
+        return -1;
+    }
+
+    return indeks;
+}
 
 // ================= MENU UTAMA =================
 
@@ -745,7 +785,6 @@ async function menuUtama(): Promise<void> {
 
 menuUtama();
 
-function bacaDataBaruMotor(unit: Motor): DataMotorBaru | PromiseLike<DataMotorBaru | null> | null {
-    throw new Error("Function not implemented.");
-}
+
+
 
