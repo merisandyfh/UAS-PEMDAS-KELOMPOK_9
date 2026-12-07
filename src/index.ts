@@ -334,9 +334,7 @@ function riwayat(): void {
     console.log("\n[Riwayat Transaksi] Fitur dalam pengerjaan.");
 }
 
-async function cariTransaksi(): Promise<void> {
-    console.log("\n[Cari Transaksi] Fitur dalam pengerjaan.");
-}
+
 
 async function hapusTransaksi(): Promise<void> {
     console.log("\n[Hapus Transaksi] Fitur dalam pengerjaan.");
@@ -834,6 +832,89 @@ async function cariPelanggan(): Promise<void> {
 }
 
 
+async function cariTransaksi(): Promise<void> {
+    console.log("\n===== SEARCH TRANSAKSI =====");
+
+    const keyword: string = (await input("Masukkan merek, tipe motor, atau nama penyewa: ")).trim().toLowerCase();
+
+    // seleksi if: kata kunci tidak boleh kosong
+    if (keyword === "") {
+        console.log("  [!] Kata kunci pencarian tidak boleh kosong.\n");
+        return;
+    }
+
+    // filter: simpan transaksi yang cocok (operator logika ||)
+    const hasil: Transaksi[] = transaksi.filter((t) => {
+        const p: Pelanggan | undefined = pelanggan.find((x) => x.id === t.pelangganId);
+        const m: Motor | undefined = motor.find((u) => u.id === t.motorId);
+
+        return (
+            (m?.merek.toLowerCase().includes(keyword) ?? false) ||
+            (m?.nama.toLowerCase().includes(keyword) ?? false) ||
+            (p?.nama.toLowerCase().includes(keyword) ?? false)
+        );
+    });
+
+    // seleksi if: jika tidak ada hasil
+    if (hasil.length === 0) {
+        console.log("Transaksi tidak ditemukan.");
+        return;
+    }
+
+    console.log("\n===== HASIL PENCARIAN =====");
+
+    // perulangan forEach: tampilkan setiap hasil
+    hasil.forEach((t) => {
+        const p: Pelanggan | undefined = pelanggan.find((x) => x.id === t.pelangganId);
+        const m: Motor | undefined = motor.find((u) => u.id === t.motorId);
+
+        console.log("----------------------------------");
+        console.log("ID Transaksi :", t.id);
+        console.log("Nama Penyewa :", p?.nama ?? "-");
+        console.log("Merek Motor  :", m?.merek ?? "-");
+        console.log("Tipe Motor   :", m?.nama ?? "-");
+        console.log("Nomor Plat   :", m?.plat ?? "-");
+        console.log("Tanggal Sewa :", t.tanggalSewa);
+        console.log("Status       :", t.status);
+        console.log("Biaya Sewa   :", rupiah(t.hargaSewa));
+    });
+}
+
+// menu search: pusat pencarian (motor, pelanggan, transaksi)
+async function menuSearch(): Promise<void> {
+    let pilih: number;
+
+    do {
+        console.log("\n===== MENU SEARCH (PENCARIAN) =====");
+        console.log("1. Cari motor");
+        console.log("2. Cari pelanggan");
+        console.log("3. Cari transaksi");
+        console.log("0. Kembali");
+
+        pilih = await inputAngka("Pilih: ");
+
+        // seleksi switch: pilihan menu search (3 case + default)
+        switch (pilih) {
+            case 1:
+                await cariMotor();
+                break;
+            case 2:
+                await cariPelanggan();
+                break;
+            case 3:
+                await cariTransaksi();
+                break;
+            case 0:
+                break;
+            default:
+                console.log("Pilihan tidak valid.");
+        }
+
+        if (pilih !== 0) await pause();
+
+    } while (pilih !== 0);
+}
+
 
 // ================= MENU UTAMA =================
 
@@ -849,7 +930,7 @@ async function menuUtama(): Promise<void> {
         console.log("3. Sewa Motor");
         console.log("4. Pengembalian Motor");
         console.log("5. Riwayat Transaksi");
-        console.log("6. Cari Transaksi");
+        console.log("6. (Pencarian (Search))");
         console.log("7. Hapus Transaksi");
         console.log("0. Keluar");
 
@@ -881,7 +962,7 @@ async function menuUtama(): Promise<void> {
                 break;
 
             case 6:
-                await cariTransaksi();
+                await menuSearch();
                 await pause();
                 break;
 
