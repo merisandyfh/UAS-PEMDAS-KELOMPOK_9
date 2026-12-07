@@ -807,6 +807,31 @@ async function cariMotor(): Promise<void> {
     tampilSemuaMotor(hasil, `HASIL PENCARIAN "${keyword.toUpperCase()}"`);
 }
 
+async function cariPelanggan(): Promise<void> {
+    const keyword: string = (await input("Cari nama/KTP/telepon: ")).trim().toLowerCase();
+
+    // seleksi if: kata kunci tidak boleh kosong
+    if (keyword === "") {
+        console.log("  [!] Kata kunci tidak boleh kosong.\n");
+        return;
+    }
+
+    // filter: simpan pelanggan yang cocok (operator logika ||)
+    const hasil: Pelanggan[] = pelanggan.filter((p) =>
+        p.nama.toLowerCase().includes(keyword) ||
+        p.ktp.toLowerCase().includes(keyword) ||
+        p.telepon.toLowerCase().includes(keyword)
+    );
+
+    // seleksi if-else: tampilkan hasil atau pesan tidak ditemukan
+    if (hasil.length === 0) {
+        console.log("Pelanggan tidak ditemukan.");
+    } else {
+        hasil.forEach((p) => {
+            console.log(`ID: ${p.id} | ${p.nama} | KTP: ${p.ktp} | Telp: ${p.telepon}`);
+        });
+    }
+}
 
 
 
