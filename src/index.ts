@@ -630,7 +630,6 @@ async function ubahMotor(): Promise<void> {
     tampilkanDetailMotor(unit);
 }
 
-// menu armada: menambahkan pilihan ubah motor
 async function menuArmada(): Promise<void> {
     let pilih: number;
 
@@ -641,11 +640,12 @@ async function menuArmada(): Promise<void> {
         console.log("3. Tambah motor");
         console.log("4. Ubah motor");
         console.log("5. Hapus motor");
+        console.log("6. Cari motor");
         console.log("0. Kembali");
 
         pilih = await inputAngka("Pilih: ");
 
-        // seleksi switch: pilihan menu armada (4 case + default)
+        // seleksi switch: pilihan menu armada (6 case + default)
         switch (pilih) {
             case 1:
                 tampilSemuaMotor();
@@ -661,7 +661,10 @@ async function menuArmada(): Promise<void> {
                 break;
             case 5:
                 await hapusMotor();
-                break;    
+                break;
+            case 6:
+                await cariMotor();
+                break;
             case 0:
                 break;
             default:
@@ -740,6 +743,7 @@ async function hapusMotor(): Promise<void> {
     motor.splice(indeks, 1);
     console.log("\n[+] Motor berhasil dihapus.\n");
 }
+// mencari motor berdasarkan merek, tipe, atau plat, dengan filter tambahan status ketersediaan
 async function cariMotor(): Promise<void> {
     console.log("\n=== CARI MOTOR ===");
 
@@ -802,6 +806,9 @@ async function cariMotor(): Promise<void> {
     // tampilkan hasil memakai kembali fungsi tabel dari fitur Read
     tampilSemuaMotor(hasil, `HASIL PENCARIAN "${keyword.toUpperCase()}"`);
 }
+
+
+
 
 // ================= MENU UTAMA =================
 
