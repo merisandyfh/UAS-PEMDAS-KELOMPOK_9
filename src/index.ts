@@ -710,6 +710,33 @@ async function pilihMotorUntukDihapus(): Promise<number> {
     return indeks;
 }
 
+// menghapus motor dari array setelah pengguna menjawab y pada konfirmasi
+async function hapusMotor(): Promise<void> {
+    console.log("\n=== HAPUS MOTOR ===");
+
+    // ambil posisi motor yang valid untuk dihapus (fungsi milik Salman)
+    const indeks: number = await pilihMotorUntukDihapus();
+
+    // seleksi if: -1 berarti proses dibatalkan oleh validasi
+    if (indeks === -1) return;
+
+    const unit: Motor = motor[indeks];
+
+    // tampilkan detail motor agar pengguna yakin
+    tampilkanDetailMotor(unit);
+    const konfirmasi: string = (await input("Yakin ingin menghapus motor ini? (y/n): ")).trim().toLowerCase();
+
+    // seleksi if: hanya huruf y yang dianggap setuju
+    if (konfirmasi !== "y") {
+        console.log("\n[-] Penghapusan motor dibatalkan.\n");
+        return;
+    }
+
+    // hapus satu elemen dari array pada posisi indeks menggunakan splice
+    motor.splice(indeks, 1);
+    console.log("\n[+] Motor berhasil dihapus.\n");
+}
+
 // ================= MENU UTAMA =================
 
 async function menuUtama(): Promise<void> {
